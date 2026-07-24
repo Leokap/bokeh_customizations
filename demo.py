@@ -11,10 +11,11 @@ color_indices = (x // 2).astype(int)
 p = standard_figure(title="New Bokeh Customizations Demo")
 
 # Insert a segmented line plot
-insert_line_plot_with_segmented_coloring(p, x, y, color_indices, legend_label="Sin Wave")
+insert_line_plot_with_segmented_coloring(p, x, y, color_indices, legend_labels=np.arange(6).astype(str))#, legend_label="Sin Wave")
 
-# Add another normal line to test "mute others"
+# Add two other normal line to test "mute others"
 p.line(x, np.cos(x), line_color="black", line_dash="dashed", legend_label="Cos Wave")
+p.line(x, np.cos(x)/2, line_color="green", line_dash="dashed", legend_label="Cos Wave halfed")
 
 # Apply mute others policy
 apply_click_policy_mute_others(p)

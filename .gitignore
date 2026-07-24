@@ -1,0 +1,10 @@
+.*
+**/*.map
+**/__pycache__
+**/*.min.js
+**/*.egg-info
+**/*.html
+ts/node_modules
+
+!.github
+!.gitignore
