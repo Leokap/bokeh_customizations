@@ -32,6 +32,15 @@ __all__ = [
 ToolTypeVar = TypeVar("ToolTypeVar", bound=Tool)
 
 
+def _i8_to_index(values, unit, tz):
+    i8 = np.asarray(values)
+    if i8.dtype.kind == "f":  # interpolation produced floats
+        i8 = np.rint(i8)
+    i8 = i8.astype("int64", copy=False)
+    idx = pd.DatetimeIndex(i8.view(f"datetime64[{unit}]"))
+    return idx if tz is None else idx.tz_localize("UTC").tz_convert(tz)
+
+
 def find_bokeh_tool_in_figure(
     p: figure, tool_type: Type[ToolTypeVar]
 ) -> ToolTypeVar | None:
@@ -235,10 +244,8 @@ def insert_line_plot_with_segmented_coloring(
     y = np.asarray(y)
     n_colors = None if legend_labels is None else len(legend_labels)
     if isinstance(x, pd.DatetimeIndex):
-        xs, ys = _process_color_segments(
-            x.view("int64"), y, color_indices, n_colors=n_colors
-        )
-        xs = [pd.to_datetime(xs_c) for xs_c in xs]
+        xs, ys = _process_color_segments(x.asi8, y, color_indices, n_colors=n_colors)
+        xs = [_i8_to_index(xs_c, x.unit, x.tz) for xs_c in xs]
     else:
         xs, ys = _process_color_segments(
             np.asarray(x), y, color_indices, n_colors=n_colors
