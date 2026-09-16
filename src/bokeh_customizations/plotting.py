@@ -26,13 +26,15 @@ __all__ = [
     "apply_click_policy_mute_others",
     "insert_line_plot_with_segmented_coloring",
     "get_column_layout_with_shared_x",
-    "find_bokeh_tool_in_figure"
+    "find_bokeh_tool_in_figure",
 ]
 
 ToolTypeVar = TypeVar("ToolTypeVar", bound=Tool)
 
 
-def find_bokeh_tool_in_figure(p: figure, tool_type: Type[ToolTypeVar]) -> ToolTypeVar | None:
+def find_bokeh_tool_in_figure(
+    p: figure, tool_type: Type[ToolTypeVar]
+) -> ToolTypeVar | None:
     return next((tool for tool in p.tools if isinstance(tool, tool_type)), None)
 
 
@@ -132,7 +134,9 @@ const module = {{ exports }};
 
     renderers = plot.renderers
     if not isinstance(renderers, Sequence):
-        raise ValueError("Couldn't find any Glyphs to apply mute others click policy to.")
+        raise ValueError(
+            "Couldn't find any Glyphs to apply mute others click policy to."
+        )
 
     for i, renderer in enumerate(renderers):
         r_dict = {f"r{idx}": r for idx, r in enumerate(renderers)}
@@ -231,22 +235,34 @@ def insert_line_plot_with_segmented_coloring(
     y = np.asarray(y)
     n_colors = None if legend_labels is None else len(legend_labels)
     if isinstance(x, pd.DatetimeIndex):
-        xs, ys = _process_color_segments(x.view("int64"), y, color_indices, n_colors=n_colors)
+        xs, ys = _process_color_segments(
+            x.view("int64"), y, color_indices, n_colors=n_colors
+        )
         xs = [pd.to_datetime(xs_c) for xs_c in xs]
     else:
-        xs, ys = _process_color_segments(np.asarray(x), y, color_indices, n_colors=n_colors)
+        xs, ys = _process_color_segments(
+            np.asarray(x), y, color_indices, n_colors=n_colors
+        )
 
     # Handle single legend_label for all segments or individual labels.
     default_label = kwargs.pop("legend_label", "")
 
     if legend_labels is None:
         legend_labels = [default_label] * len(xs)
-    assert len(legend_labels) == len(xs), "legend_labels and xs should have same length."
+    assert len(legend_labels) == len(xs), (
+        "legend_labels and xs should have same length."
+    )
 
     renderers: list[GlyphRenderer] = []
     for x_c, y_c, color, label in zip(xs, ys, line_colors, legend_labels):
         renderers.append(
-            p.line(np.asarray(x_c), np.asarray(y_c), line_color=color, legend_label=label, **kwargs)
+            p.line(
+                np.asarray(x_c),
+                np.asarray(y_c),
+                line_color=color,
+                legend_label=label,
+                **kwargs,
+            )
         )
 
     return renderers
