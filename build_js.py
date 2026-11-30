@@ -31,10 +31,14 @@ def compile_ts_files():
             # We use nodejs_compile to get the raw CommonJS output.
             # This is exactly what Bokeh would do internally.
             compiled = nodejs_compile(code, lang="typescript", file=str(ts_file))
+            if "error" in compiled:
+                raise RuntimeError(compiled.error)
 
-            # The 'code' in the result is the transpiled JS.
+            # The 'code' in the result is the transpiled JS. Read it before
+            # opening the output, so a failed build keeps the old file.
+            js_code = compiled.code
             with open(js_file, "w") as f:
-                f.write(compiled.code)
+                f.write(js_code)
 
             # Optionally write source maps if available
             if "map" in compiled and compiled.map:
