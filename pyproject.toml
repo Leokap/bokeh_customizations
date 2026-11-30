@@ -22,3 +22,9 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "bokeh_customizations" = ["js/*.js", "js/*.js.map"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytz>=2026.6",
+]

@@ -1,6 +1,10 @@
 {
+  "scripts": {
+    "test": "node --test --test-force-exit test/"
+  },
   "dependencies": {},
   "devDependencies": {
+    "happy-dom": "21.0.4",
     "typescript": "5.9.3"
   }
 }

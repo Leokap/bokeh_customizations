@@ -39,6 +39,12 @@ jobs:
       - name: Compile JS files
         run: uv run python build_js.py
 
+      - name: Test (JavaScript)
+        run: node --test --test-force-exit ts/test/
+
+      - name: Test (Python)
+        run: uv run pytest -q
+
       - name: Verify Repo Cleanliness
         run: |
           if [ -n "$(git status --porcelain src/bokeh_customizations/js/)" ]; then

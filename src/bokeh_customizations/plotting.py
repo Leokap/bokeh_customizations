@@ -18,6 +18,14 @@ from bokeh.models import (
 from bokeh.palettes import Category20
 from bokeh.plotting import figure
 
+from .local_time import (
+    _GROUP_ATTR,
+    TimeZoneLike,
+    _auto_apply_local_time_axis,
+    _check_new_data_time_zone,
+    _set_data_time_zone,
+    apply_local_time_axis,
+)
 from .models import KeyboardShortcutsTool
 
 __all__ = [
@@ -32,13 +40,18 @@ __all__ = [
 ToolTypeVar = TypeVar("ToolTypeVar", bound=Tool)
 
 
-def _i8_to_index(values, unit, tz):
-    i8 = np.asarray(values)
-    if i8.dtype.kind == "f":  # interpolation produced floats
-        i8 = np.rint(i8)
-    i8 = i8.astype("int64", copy=False)
-    idx = pd.DatetimeIndex(i8.view(f"datetime64[{unit}]"))
-    return idx if tz is None else idx.tz_localize("UTC").tz_convert(tz)
+def _i8_to_utc_datetime64(values, unit: str) -> npt.NDArray[np.datetime64]:
+    """
+    Segment x values (epoch counts in ``unit``, as floats because of the
+    midpoints, with NaN gaps) as naive UTC datetime64. Gaps become NaT, which
+    bokeh sends as NaN. Naive UTC is what bokeh plots anyway; tz-aware values
+    would take bokeh's slow object path and warn that the zone is dropped.
+    """
+    a = np.asarray(values, dtype="float64")
+    gaps = np.isnan(a)
+    out = np.rint(np.where(gaps, 0, a)).astype("int64").view(f"datetime64[{unit}]")
+    out[gaps] = np.datetime64("NaT")
+    return out
 
 
 def find_bokeh_tool_in_figure(
@@ -71,6 +84,7 @@ def enable_keyboard_shortcuts(p: figure) -> KeyboardShortcutsTool:
 def standard_figure(
     title: str | None = None,
     *args: Any,
+    time_zone: TimeZoneLike | None = None,
     **kwargs: Any,
 ) -> figure:
     """
@@ -79,6 +93,10 @@ def standard_figure(
     Args:
         title: Optional title for the figure.
         *args: Additional positional arguments passed to bokeh.plotting.figure.
+        time_zone: If given, the x axis is a datetime axis with ticks, labels
+            and grid lines in this local time zone (see apply_local_time_axis).
+            Without it, the time zone is taken from time-zone-aware data added
+            via insert_line_plot_with_segmented_coloring, if any.
         **kwargs: Additional keyword arguments passed to bokeh.plotting.figure.
 
     Returns:
@@ -90,6 +108,8 @@ def standard_figure(
     kwargs.setdefault("output_backend", "webgl")
     # Standard tools that work well with the keyboard shortcuts.
     kwargs.setdefault("tools", "pan,box_zoom,reset,save,undo,redo")
+    if time_zone is not None:
+        kwargs.setdefault("x_axis_type", "datetime")
 
     p = figure(title=title, *args, **kwargs)
 
@@ -105,6 +125,9 @@ def standard_figure(
 
     # Add our custom keyboard shortcuts tool.
     enable_keyboard_shortcuts(p)
+
+    if time_zone is not None:
+        apply_local_time_axis(p, time_zone)
 
     return p
 
@@ -216,7 +239,7 @@ CATEGORICAL_COLORS = [Category20[20][2 * i] for i in range(10)] + [
 
 def insert_line_plot_with_segmented_coloring(
     p: figure,
-    x: npt.ArrayLike | pd.DatetimeIndex,
+    x: npt.ArrayLike | pd.DatetimeIndex | pd.Series,
     y: npt.ArrayLike,
     color_indices: npt.NDArray[np.integer],
     line_colors: Sequence[str] = CATEGORICAL_COLORS,
@@ -229,7 +252,9 @@ def insert_line_plot_with_segmented_coloring(
 
     Args:
         p: The Bokeh figure to add the line plot to.
-        x: X-coordinate data (array-like, can be numeric or datetime).
+        x: X-coordinate data: numeric, naive datetime64 (taken as UTC), a
+            DatetimeIndex, or a pd.Series of any of these (a datetime Series
+            is used as a DatetimeIndex, keeping its time zone).
         y: Y-coordinate data (array-like).
         color_indices: Array of color indices for each point.
         line_colors: Sequence of color values for each segment.
@@ -238,14 +263,27 @@ def insert_line_plot_with_segmented_coloring(
             - legend_label applied to all colors is explicitly supported. However
               it will cause weird behaviour when used in combination with click policy mute others.
 
+    If x is a time-zone-aware DatetimeIndex, the x axis of the figure (and of
+    the other figures of its shared-x layout) shows local time in that zone,
+    unless a time_zone was given explicitly. Data in a different time zone
+    than earlier data raises a ValueError then.
+
     Returns:
         List of GlyphRenderer instances created for each color segment.
     """
     y = np.asarray(y)
+    if isinstance(x, pd.Series):
+        x = (
+            pd.DatetimeIndex(x)
+            if pd.api.types.is_datetime64_any_dtype(x.dtype)
+            else x.to_numpy()
+        )
+    if isinstance(x, pd.DatetimeIndex) and x.tz is not None:
+        _check_new_data_time_zone(p, x.tz)  # before changing the figure
     n_colors = None if legend_labels is None else len(legend_labels)
     if isinstance(x, pd.DatetimeIndex):
         xs, ys = _process_color_segments(x.asi8, y, color_indices, n_colors=n_colors)
-        xs = [_i8_to_index(xs_c, x.unit, x.tz) for xs_c in xs]
+        xs = [_i8_to_utc_datetime64(xs_c, x.unit) for xs_c in xs]
     else:
         xs, ys = _process_color_segments(
             np.asarray(x), y, color_indices, n_colors=n_colors
@@ -272,6 +310,11 @@ def insert_line_plot_with_segmented_coloring(
             )
         )
 
+    if isinstance(x, pd.DatetimeIndex) and x.tz is not None:
+        for r in renderers:
+            _set_data_time_zone(r.data_source, "x", x.tz)
+        _auto_apply_local_time_axis(p)
+
     return renderers
 
 
@@ -279,6 +322,7 @@ def get_column_layout_with_shared_x(
     n: int,
     titles: Sequence[str | None] | None = None,
     layout_kwargs: dict[str, Any] | None = None,
+    time_zone: TimeZoneLike | None = None,
     **kwargs: Any,
 ) -> Column:
     """
@@ -289,6 +333,9 @@ def get_column_layout_with_shared_x(
         n: Number of plots to create.
         titles: Optional list of titles for each plot. If None, all plots have no title.
         layout_kwargs: Optional dictionary of layout-specific keyword arguments.
+        time_zone: If given, all plots get a datetime x axis in this local time
+            zone. Without it, the first time-zone-aware data added via
+            insert_line_plot_with_segmented_coloring sets it for all plots.
         **kwargs: Additional keyword arguments passed to standard_figure for each plot.
 
     Returns:
@@ -302,6 +349,9 @@ def get_column_layout_with_shared_x(
     shared_x_range = DataRange1d()
     shared_vspan = Span(dimension="height")
 
+    if time_zone is not None:
+        kwargs.setdefault("x_axis_type", "datetime")
+
     plots: list[figure] = []
     for i in range(n):
         # Crosshair synchronizes the vertical line across all plots in the column.
@@ -309,5 +359,11 @@ def get_column_layout_with_shared_x(
         p = standard_figure(title=titles[i], x_range=shared_x_range, **kwargs)
         p.add_tools(crosshair)
         plots.append(p)
+
+    # All plots of the layout share one local time zone.
+    for p in plots:
+        setattr(p, _GROUP_ATTR, plots)
+    if time_zone is not None:
+        apply_local_time_axis(plots, time_zone)
 
     return column(*plots, sizing_mode="stretch_width", **layout_kwargs)
