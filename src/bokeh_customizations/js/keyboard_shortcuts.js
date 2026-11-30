@@ -1,5 +1,4 @@
 "use strict";
-var _a;
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.KeyboardShortcutsTool = exports.KeyboardShortcutsToolView = void 0;
 const action_tool_1 = require("models/tools/actions/action_tool");
@@ -113,19 +112,14 @@ class KeyboardShortcutsToolView extends action_tool_1.ActionToolView {
     }
 }
 exports.KeyboardShortcutsToolView = KeyboardShortcutsToolView;
-KeyboardShortcutsToolView.__name__ = "KeyboardShortcutsToolView";
 class KeyboardShortcutsTool extends action_tool_1.ActionTool {
     constructor(attrs) {
         super(attrs);
     }
-}
-exports.KeyboardShortcutsTool = KeyboardShortcutsTool;
-_a = KeyboardShortcutsTool;
-KeyboardShortcutsTool.__name__ = "KeyboardShortcutsTool";
-(() => {
-    _a.prototype.default_view = KeyboardShortcutsToolView;
-    _a.override({
-        description: `
+    static {
+        this.prototype.default_view = KeyboardShortcutsToolView;
+        this.override({
+            description: `
 Press shift to zoom via scroll wheel.
 Doing so over one axis, scrolls just that axis.
 
@@ -138,8 +132,10 @@ Keyboard Shortcuts:
 - V: Toggle visibility of hover tooltips.
 - Esc: Release focus from the plot to re-enable JupyterLab shortcuts.
 `,
-        icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJmZWF0aGVyIGZlYXRoZXItaGVscC1jaXJjbGUiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIj48L2NpcmNsZT48cGF0aCBkPSJNOS4wOSA5YTMgMyAwIDAgMSA1LjgzIDFjMCAyLTMgMy0zIDMiPjwvcGF0aD48bGluZSB4MT0iMTIiIHkxPSIxNyIgeDI9IjEyLjAxIiB5Mj0iMTciPjwvbGluZT48L3N2Zz4='
-    });
-    _a.register_alias("keyboard_shortcuts", () => new _a());
-})();
+            icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJmZWF0aGVyIGZlYXRoZXItaGVscC1jaXJjbGUiPjxjaXJjbGUgY3g9IjEyIiBjeT0iMTIiIHI9IjEwIj48L2NpcmNsZT48cGF0aCBkPSJNOS4wOSA5YTMgMyAwIDAgMSA1LjgzIDFjMCAyLTMgMy0zIDMiPjwvcGF0aD48bGluZSB4MT0iMTIiIHkxPSIxNyIgeDI9IjEyLjAxIiB5Mj0iMTciPjwvbGluZT48L3N2Zz4='
+        });
+        this.register_alias("keyboard_shortcuts", () => new KeyboardShortcutsTool());
+    }
+}
+exports.KeyboardShortcutsTool = KeyboardShortcutsTool;
 //# sourceMappingURL=keyboard_shortcuts.js.map
