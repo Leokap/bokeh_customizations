@@ -1,0 +1,39 @@
+# Monthly update pull requests; CI runs the tests on each. A 7-day cooldown
+# skips releases younger than a week, like exclude-newer in the dev uv config.
+version: 2
+updates:
+  # Lock file only: the version ranges in pyproject.toml stay as they are.
+  # bokeh and ruff are pinned exactly there, so they are upgraded by hand
+  # (bokeh needs the JS rebuilt, ruff changes its default rules).
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: monthly
+    versioning-strategy: lockfile-only
+    cooldown:
+      default-days: 7
+    groups:
+      python:
+        patterns: ["*"]
+
+  # Dependabot has no lock-file-only mode for bun: as happy-dom and
+  # typescript are pinned exactly, it updates package.json and bun.lock.
+  - package-ecosystem: bun
+    directory: /ts
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      js:
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
