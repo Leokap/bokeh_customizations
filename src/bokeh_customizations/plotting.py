@@ -1,5 +1,6 @@
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, Sequence, Type, TypeVar
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -29,15 +30,13 @@ from .local_time import (
 from .models import KeyboardShortcutsTool
 
 __all__ = [
-    "standard_figure",
-    "enable_keyboard_shortcuts",
     "apply_click_policy_mute_others",
-    "insert_line_plot_with_segmented_coloring",
-    "get_column_layout_with_shared_x",
+    "enable_keyboard_shortcuts",
     "find_bokeh_tool_in_figure",
+    "get_column_layout_with_shared_x",
+    "insert_line_plot_with_segmented_coloring",
+    "standard_figure",
 ]
-
-ToolTypeVar = TypeVar("ToolTypeVar", bound=Tool)
 
 
 def _i8_to_utc_datetime64(values, unit: str) -> npt.NDArray[np.datetime64]:
@@ -54,9 +53,7 @@ def _i8_to_utc_datetime64(values, unit: str) -> npt.NDArray[np.datetime64]:
     return out
 
 
-def find_bokeh_tool_in_figure(
-    p: figure, tool_type: Type[ToolTypeVar]
-) -> ToolTypeVar | None:
+def find_bokeh_tool_in_figure[T: Tool](p: figure, tool_type: type[T]) -> T | None:
     return next((tool for tool in p.tools if isinstance(tool, tool_type)), None)
 
 
@@ -111,7 +108,7 @@ def standard_figure(
     if time_zone is not None:
         kwargs.setdefault("x_axis_type", "datetime")
 
-    p = figure(title=title, *args, **kwargs)
+    p = figure(*args, title=title, **kwargs)
 
     # Add wheel zoom with shift modifier. Shift is used to allow normal
     # page scrolling while the mouse is over the plot.
@@ -166,7 +163,7 @@ const module = {{ exports }};
 
     renderers = plot.renderers
     if not isinstance(renderers, Sequence):
-        raise ValueError(
+        raise TypeError(
             "Couldn't find any Glyphs to apply mute others click policy to."
         )
 

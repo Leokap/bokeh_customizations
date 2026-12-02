@@ -28,3 +28,10 @@ dev = [
     "pytest>=9.2.0",
     "pytz>=2026.6",
 ]
+
+[tool.ruff]
+# No rule selection: the repo is kept clean against ruff's default rule set
+# (413 rules in 0.16.7), which differs between ruff versions.
+required-version = ">=0.16"
+# The demo notebook is scratch space with outputs; README code is formatted by hand.
+extend-exclude = ["*.ipynb", "*.md"]

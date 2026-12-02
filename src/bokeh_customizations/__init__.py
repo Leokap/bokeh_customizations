@@ -32,21 +32,21 @@ from .plotting import (
 )
 
 __all__ = [
-    "standard_figure",
-    "enable_keyboard_shortcuts",
+    "LocalDatetimeHoverFormatter",
+    "LocalDatetimeTickFormatter",
+    "LocalDatetimeTicker",
+    "LocalTimeDstMarkers",
     "apply_click_policy_mute_others",
-    "insert_line_plot_with_segmented_coloring",
-    "get_column_layout_with_shared_x",
-    "find_bokeh_tool_in_figure",
     "apply_local_time_axis",
+    "enable_keyboard_shortcuts",
+    "find_bokeh_tool_in_figure",
+    "get_column_layout_with_shared_x",
+    "insert_line_plot_with_segmented_coloring",
     "local_datetime_hover_formatter",
     "local_datetime_tick_formatter",
     "normalize_time_zone",
+    "standard_figure",
     "time_zone_label",
-    "LocalDatetimeTicker",
-    "LocalDatetimeTickFormatter",
-    "LocalDatetimeHoverFormatter",
-    "LocalTimeDstMarkers",
 ]
 
 
@@ -110,13 +110,12 @@ def _bokeh_customizations_cache_hook(
         An AttrDict with 'code' and 'deps' keys for pre-compiled JS, or None
         to fall back to the original hook or Node.js compilation.
     """
-    if isinstance(impl, JavaScript):
-        # We identify our pre-compiled models by the presence of CommonJS exports
-        if (
-            "exports.__esModule" in impl.code
-            or 'Object.defineProperty(exports, "__esModule"' in impl.code
-        ):
-            return AttrDict(code=impl.code, deps=_extract_deps(impl.code))
+    # We identify our pre-compiled models by the presence of CommonJS exports
+    if isinstance(impl, JavaScript) and (
+        "exports.__esModule" in impl.code
+        or 'Object.defineProperty(exports, "__esModule"' in impl.code
+    ):
+        return AttrDict(code=impl.code, deps=_extract_deps(impl.code))
 
     if _original_hook:
         return _original_hook(model, impl)

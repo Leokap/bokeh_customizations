@@ -106,7 +106,7 @@ uv run pytest -q                                # Python API, models, standalone
 
 The JS tests load `bokeh.js` from the `.venv` under node, with `happy-dom` as DOM.
 
-`pre-commit install` (pre-commit e.g. from `uv tool install pre-commit`) runs these checks before each commit, for the files that changed: both test suites (pytest with warnings as errors), the TypeScript type check, `ruff format`, `uv lock --check`, and a rebuild of the compiled JS. If the rebuild changes a bundle, the commit fails: stage the rebuilt file and commit again.
+`pre-commit install` (pre-commit e.g. from `uv tool install pre-commit`) runs these checks before each commit, for the files that changed: both test suites (pytest with warnings as errors), the TypeScript type check, `ruff format` and `ruff check`, `uv lock --check`, and a rebuild of the compiled JS. If the rebuild changes a bundle, the commit fails: stage the rebuilt file and commit again.
 
 ## Setup
 

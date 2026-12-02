@@ -1,11 +1,12 @@
-from bokeh.plotting import show, save
-from bokeh.resources import CDN
-from bokeh_customizations import (
-    standard_figure,
-    insert_line_plot_with_segmented_coloring,
-    apply_click_policy_mute_others,
-)
 import numpy as np
+from bokeh.plotting import save
+from bokeh.resources import CDN
+
+from bokeh_customizations import (
+    apply_click_policy_mute_others,
+    insert_line_plot_with_segmented_coloring,
+    standard_figure,
+)
 
 # Create some dummy data
 x = np.linspace(0, 10, 100)
@@ -42,10 +43,11 @@ print("Plot created successfully with KeyboardShortcutsTool.")
 # --- Local time axis ---
 import pandas as pd
 from bokeh.models import HoverTool
+
 from bokeh_customizations import (
-    standard_figure,
     insert_line_plot_with_segmented_coloring,
     local_datetime_hover_formatter,
+    standard_figure,
 )
 
 # Half-hourly data in local time across both DST changes of 2024

@@ -45,7 +45,7 @@ def compile_ts_files():
                 with open(str(js_file) + ".map", "w") as f:
                     f.write(compiled.map)
 
-        except Exception as e:
+        except (RuntimeError, OSError) as e:
             print(f"Error compiling {ts_file.name}: {e}")
             if "node.js" in str(e).lower():
                 print("\nFATAL: Node.js is required for building JS files.")
