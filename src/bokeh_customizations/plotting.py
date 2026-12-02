@@ -162,11 +162,6 @@ const module = {{ exports }};
 """
 
     renderers = plot.renderers
-    if not isinstance(renderers, Sequence):
-        raise TypeError(
-            "Couldn't find any Glyphs to apply mute others click policy to."
-        )
-
     for i, renderer in enumerate(renderers):
         r_dict = {f"r{idx}": r for idx, r in enumerate(renderers)}
         callback = CustomJS(args={"renderers": r_dict, "index": i}, code=js_code)
