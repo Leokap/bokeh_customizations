@@ -50,7 +50,7 @@ def _i8_to_utc_datetime64(values, unit: str) -> npt.NDArray[np.datetime64]:
     a = np.asarray(values, dtype="float64")
     gaps = np.isnan(a)
     out = np.rint(np.where(gaps, 0, a)).astype("int64").view(f"datetime64[{unit}]")
-    out[gaps] = np.datetime64("NaT")
+    out[gaps] = np.datetime64("NaT", unit)
     return out
 
 
