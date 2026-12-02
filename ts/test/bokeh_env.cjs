@@ -23,6 +23,9 @@ function find_bokehjs() {
 }
 
 let window = null
+// BokehJS' core/util/defer creates a MessageChannel at load time and listens on
+// it; under node that port keeps the process alive. Remember them to close them.
+const channels = []
 
 function install_dom() {
   window = new Window()
@@ -40,6 +43,13 @@ function install_dom() {
     apply: () => stub(),
   })
   window.HTMLCanvasElement.prototype.getContext = () => stub()
+  const NodeMessageChannel = globalThis.MessageChannel
+  globalThis.MessageChannel = class extends NodeMessageChannel {
+    constructor() {
+      super()
+      channels.push(this)
+    }
+  }
   globalThis.OffscreenCanvas = class { getContext() { return stub() } }
 }
 
@@ -59,8 +69,11 @@ function load() {
   return cached
 }
 
-/** Releases happy-dom's timers so that node can exit. */
+/** Releases happy-dom's timers and BokehJS' message ports so that node can exit. */
 async function close() {
+  for (const channel of channels.splice(0)) {
+    channel.port1.close()
+  }
   if (window != null) {
     await window.happyDOM.close()
   }

@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "test": "node --test --test-force-exit test/"
+    "test": "node --test test/"
   },
   "dependencies": {},
   "devDependencies": {

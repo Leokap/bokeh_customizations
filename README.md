@@ -101,7 +101,7 @@ There are at most about 7 minor ticks per major tick, so their number grows only
 
 ```bash
 uv run pytest -q                                # Python API, models, standalone HTML
-(cd ts && bun i) && node --test --test-force-exit ts/test/   # tick logic against the real BokehJS (needs build_js.py output)
+(cd ts && bun i) && node --test ts/test/   # tick logic against the real BokehJS (needs build_js.py output)
 ```
 
 The JS tests load `bokeh.js` from the `.venv` under node, with `happy-dom` as DOM.
