@@ -24,6 +24,12 @@ updates:
       interval: monthly
     cooldown:
       default-days: 7
+    # tsc checks the same code that bokeh's own compiler builds, which bundles
+    # TypeScript 5.9 (bokeh 3.10). Move to a new minor/major together with a
+    # bokeh upgrade that bundles it.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
     groups:
       js:
         patterns: ["*"]
