@@ -30,12 +30,12 @@ jobs:
         uses: oven-sh/setup-bun@v2
 
       - name: Install Python dependencies
-        run: uv sync
+        run: uv sync --locked
 
       - name: Type Check (TypeScript)
         run: |
           cd ts
-          bun i --verbose
+          bun install --frozen-lockfile
           bun run tsc --version
           bun run tsc --noEmit
 
