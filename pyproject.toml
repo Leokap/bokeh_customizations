@@ -37,3 +37,9 @@ dev = [
 required-version = ">=0.16"
 # The demo notebook is scratch space with outputs; README code is formatted by hand.
 extend-exclude = ["*.ipynb", "*.md"]
+
+[tool.uv]
+# Skip releases younger than a week (supply-chain safety). Set here, not only
+# in a user config, because uv.lock records it: CI's `uv sync --locked` fails
+# when its settings differ from the ones the lock was made with.
+exclude-newer = "7 days"
