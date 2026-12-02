@@ -27,6 +27,7 @@ where = ["src"]
 dev = [
     "pytest>=9.2.0",
     "pytz>=2026.6",
+    "ruff==0.16.7",
 ]
 
 [tool.ruff]

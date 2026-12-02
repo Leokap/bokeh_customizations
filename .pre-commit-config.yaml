@@ -1,7 +1,8 @@
 # Local checks before each commit: `pre-commit install` once (pre-commit from
 # e.g. `uv tool install pre-commit`). Uses the tools of the dev setup (uv, bun,
-# node, ruff); see README "Tests" and "Setup".
-# pre-commit stashes unstaged changes first, so the hooks see what is staged.
+# node; ruff comes from the dev dependencies); see README "Tests" and "Setup".
+# pre-commit stashes unstaged changes to tracked files first, so the hooks see
+# what is staged; untracked files stay in place.
 repos:
   - repo: local
     hooks:
@@ -12,17 +13,20 @@ repos:
         files: ^(pyproject\.toml|uv\.lock)$
         pass_filenames: false
 
+      # The whole repo (it's small), also when only the ruff config changed.
       - id: ruff-format
         name: ruff format
-        entry: ruff format --check
+        entry: uv run ruff format --check .
         language: system
-        types: [python]
+        files: (\.py|^pyproject\.toml|^uv\.lock)$
+        pass_filenames: false
 
       - id: ruff-check
         name: ruff check
-        entry: ruff check
+        entry: uv run ruff check .
         language: system
-        types: [python]
+        files: (\.py|^pyproject\.toml|^uv\.lock)$
+        pass_filenames: false
 
       - id: tsc
         name: TypeScript type check
@@ -33,18 +37,24 @@ repos:
 
       # Rebuilds the committed bundles; a changed bundle fails the commit
       # ("files were modified by this hook"): stage it and commit again.
+      # pre-commit only sees changes to tracked files, so a bundle of a new TS
+      # file (untracked) is checked separately.
       - id: build-js
         name: compiled JS matches the TS sources
-        entry: uv run python build_js.py
+        entry: >-
+          bash -c 'uv run python build_js.py >/dev/null &&
+          untracked=$(git ls-files --others --exclude-standard src/bokeh_customizations/js) &&
+          if [ -n "$untracked" ]; then echo "Bundles not added to git: $untracked"; exit 1; fi'
         language: system
         files: ^(ts/src/|src/bokeh_customizations/js/|build_js\.py$|uv\.lock$)
         pass_filenames: false
 
       - id: js-tests
         name: JS tests
-        entry: node --test ts/test/
+        entry: node --test ts/test/*.test.cjs
         language: system
-        files: ^(ts/|src/bokeh_customizations/js/|uv\.lock$)
+        # Also src/: python_roundtrip.test.cjs loads models serialized by the package.
+        files: ^(ts/|src/|uv\.lock$)
         pass_filenames: false
 
       - id: pytest

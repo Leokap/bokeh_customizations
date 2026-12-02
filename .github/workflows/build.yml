@@ -9,6 +9,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    # A test process that doesn't exit (e.g. a handle BokehJS keeps open) would
+    # otherwise block the job for hours.
+    timeout-minutes: 15
 
     steps:
       - uses: actions/checkout@v6
@@ -21,7 +24,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: "24"
+          node-version: "26"
 
       - name: Set up Bun
         uses: oven-sh/setup-bun@v2
@@ -40,14 +43,19 @@ jobs:
         run: uv run python build_js.py
 
       - name: Test (JavaScript)
-        run: node --test ts/test/
+        run: node --test 'ts/test/*.test.cjs'
 
       - name: Test (Python)
-        run: uv run pytest -q
+        run: uv run pytest -q -W error
+
+      - name: Lint and format (ruff)
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
 
       - name: Verify Repo Cleanliness
         run: |
-          if [ -n "$(git status --porcelain src/bokeh_customizations/js/)" ]; then
+          if [ -n "$(git status --porcelain --untracked-files=all src/bokeh_customizations/js/)" ]; then
             echo "Error: Compiled JS files are out of sync with TS source!"
             echo "Please run 'uv run python build_js.py' locally and commit the changes."
             git diff src/bokeh_customizations/js/

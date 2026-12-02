@@ -101,12 +101,12 @@ There are at most about 7 minor ticks per major tick, so their number grows only
 
 ```bash
 uv run pytest -q                                # Python API, models, standalone HTML
-(cd ts && bun i) && node --test ts/test/   # tick logic against the real BokehJS (needs build_js.py output)
+(cd ts && bun i) && node --test ts/test/*.test.cjs   # tick logic against the real BokehJS (needs build_js.py output)
 ```
 
 The JS tests load `bokeh.js` from the `.venv` under node, with `happy-dom` as DOM.
 
-`pre-commit install` (pre-commit e.g. from `uv tool install pre-commit`) runs these checks before each commit, for the files that changed: both test suites (pytest with warnings as errors), the TypeScript type check, `ruff format` and `ruff check`, `uv lock --check`, and a rebuild of the compiled JS. If the rebuild changes a bundle, the commit fails: stage the rebuilt file and commit again.
+`pre-commit install` (pre-commit e.g. from `uv tool install pre-commit`) runs these checks before each commit, for the files that changed: both test suites (pytest with warnings as errors), the TypeScript type check, `ruff format` and `ruff check` (ruff pinned in the dev dependencies), `uv lock --check`, and a rebuild of the compiled JS. If the rebuild changes a bundle or creates a new one, the commit fails: add the file and commit again. CI runs the same checks.
 
 ## Setup
 
