@@ -1,0 +1,50 @@
+# Local checks before each commit: `pre-commit install` once (pre-commit from
+# e.g. `uv tool install pre-commit`). Uses the tools of the dev setup (uv, bun,
+# node, ruff); see README "Tests" and "Setup".
+# pre-commit stashes unstaged changes first, so the hooks see what is staged.
+repos:
+  - repo: local
+    hooks:
+      - id: uv-lock
+        name: uv.lock matches pyproject.toml
+        entry: uv lock --check
+        language: system
+        files: ^(pyproject\.toml|uv\.lock)$
+        pass_filenames: false
+
+      - id: ruff-format
+        name: ruff format
+        entry: ruff format --check
+        language: system
+        types: [python]
+        files: ^(src|tests)/
+
+      - id: tsc
+        name: TypeScript type check
+        entry: bash -c 'cd ts && bun run tsc --noEmit'
+        language: system
+        files: ^ts/
+        pass_filenames: false
+
+      # Rebuilds the committed bundles; a changed bundle fails the commit
+      # ("files were modified by this hook"): stage it and commit again.
+      - id: build-js
+        name: compiled JS matches the TS sources
+        entry: uv run python build_js.py
+        language: system
+        files: ^(ts/src/|src/bokeh_customizations/js/|build_js\.py$|uv\.lock$)
+        pass_filenames: false
+
+      - id: js-tests
+        name: JS tests
+        entry: node --test ts/test/
+        language: system
+        files: ^(ts/|src/bokeh_customizations/js/|uv\.lock$)
+        pass_filenames: false
+
+      - id: pytest
+        name: Python tests (warnings as errors)
+        entry: uv run pytest -q -W error
+        language: system
+        files: ^(src/|tests/|pyproject\.toml$|uv\.lock$)
+        pass_filenames: false

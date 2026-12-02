@@ -8,3 +8,4 @@ ts/node_modules
 
 !.github
 !.gitignore
+!.pre-commit-config.yaml
